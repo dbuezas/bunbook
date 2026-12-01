@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- **Fixed-size Plotly plots** — a plot whose layout sets `width` or `height` keeps that size; only plots without a fixed width follow the cell width
+
 ## 1.2.1
 
 - **Auto-set cell language to TypeScript** — when selecting the BunBook kernel on a `.ipynb` notebook, existing code cells are automatically switched from Python (or any other language) to TypeScript
