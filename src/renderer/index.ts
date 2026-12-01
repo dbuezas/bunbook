@@ -13,9 +13,10 @@ interface PlotlyLib {
     layout?: PlotlyData["layout"],
     config?: PlotlyData["config"]
   ) => Promise<void>;
-  Plots: {
-    resize: (el: HTMLElement) => void;
-  };
+  relayout: (
+    el: HTMLElement,
+    update: Record<string, unknown>
+  ) => Promise<void>;
 }
 
 const PLOTLY_CDN = "https://cdn.plot.ly/plotly-2.35.2.min.js";
@@ -60,23 +61,22 @@ export const activate: ActivationFunction = (_context) => ({
       const Plotly = await loadPlotly();
 
       const plotlyData: PlotlyData = JSON.parse(outputItem.text());
+      const layout = plotlyData.layout ?? {};
       const container = document.createElement("div");
       container.style.width = "100%";
-      container.style.minHeight = "400px";
+      if (!layout.height) {
+        container.style.minHeight = "400px";
+      }
       element.innerHTML = "";
       element.appendChild(container);
+      await Plotly.newPlot(container, plotlyData.data, layout, plotlyData.config);
 
-      await Plotly.newPlot(
-        container,
-        plotlyData.data,
-        plotlyData.layout ?? {},
-        { responsive: true, ...plotlyData.config }
-      );
-
-      const observer = new ResizeObserver(() => {
-        Plotly.Plots.resize(container);
-      });
-      observer.observe(element);
+      if (!layout.width) {
+        const observer = new ResizeObserver(() => {
+          Plotly.relayout(container, { width: container.clientWidth });
+        });
+        observer.observe(element);
+      }
     } catch (err: any) {
       const pre = document.createElement("pre");
       pre.style.cssText =
