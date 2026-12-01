@@ -141,7 +141,7 @@
     "vscode:prepublish": "bun build.ts --production",
     "compile": "bun build.ts",
     "start": "rm -f bunbook-*.vsix && vsce package && code --install-extension bunbook-*.vsix && say done",
-    "publish": "vsce publish",
+    "publish": "vsce publish --skip-duplicate",
     "test": "bun test"
   },
   "dependencies": {
