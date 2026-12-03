@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import * as path from "path";
 import { spawn, ChildProcess } from "child_process";
+import { bunSpawnArgs } from "./findBun";
 import { parseOutput } from "./outputParser";
 
 const EVAL_START = "___EVAL_START___";
@@ -118,10 +119,14 @@ export class BunbookController {
       "worker.ts"
     );
 
+    const bun = bunSpawnArgs(["run", workerPath]);
+    this._outputChannel.appendLine(`[worker] starting ${bun.command}`);
     const state: WorkerState = {
-      worker: spawn("bun", ["run", workerPath], {
+      worker: spawn(bun.command, bun.args, {
         cwd,
         stdio: ["pipe", "pipe", "pipe"],
+        shell: bun.shell,
+        windowsHide: true,
       }),
       ready: null!,
       stdoutBuffer: "",

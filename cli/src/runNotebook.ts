@@ -1,6 +1,7 @@
 import * as path from "path";
 import * as fs from "fs";
 import { spawn } from "child_process";
+import { bunSpawnArgs } from "../../src/findBun";
 import { parseIpynb, sourceToString, stringToSourceLines, IPYNB_METADATA, type IpynbCodeCell, type IpynbOutput, type IpynbNotebook } from "../../src/ipynb";
 import { parseOutputRaw, type RawOutputItem } from "../../src/outputParserRaw";
 
@@ -49,9 +50,15 @@ export async function runNotebook(inputPath: string, outputPath: string) {
   const workerPath = Bun.file(workerInDist).size > 0 ? workerInDist : workerInSource;
   const cwd = path.dirname(inputPath);
 
-  const worker = spawn("bun", ["run", workerPath], {
+  // The CLI itself runs on Bun, so reuse that executable when possible.
+  const bun = process.versions.bun
+    ? { command: process.execPath, args: ["run", workerPath], shell: false }
+    : bunSpawnArgs(["run", workerPath]);
+  const worker = spawn(bun.command, bun.args, {
     cwd,
     stdio: ["pipe", "pipe", "pipe"],
+    shell: bun.shell,
+    windowsHide: true,
   });
 
   worker.on("error", (err) => {
