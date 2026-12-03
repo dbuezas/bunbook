@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- **Bun found on Windows when installed with `npm install -g bun`** — BunBook no longer says Bun is not installed when only npm's `bun.cmd` / `bun.ps1` shims are on PATH; it resolves them to the real `bun.exe` (fixes #1)
+
 ## 1.2.2
 
 - **Fixed-size Plotly plots** — a plot whose layout sets `width` or `height` keeps that size; only plots without a fixed width follow the cell width
